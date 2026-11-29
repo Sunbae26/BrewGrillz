@@ -35,7 +35,7 @@ async function checkMenuApi() {
       if (!response.ok) throw new Error(`API responded ${response.status}`);
       const { data } = await response.json();
       if (!data?.categories?.length) throw new Error("API returned no menu");
-      return;
+      return data;
     } catch (error) {
       lastError = error;
       if (attempt < attempts) await sleep(5000);
@@ -46,14 +46,19 @@ async function checkMenuApi() {
       `Menu API at ${API_URL} was unreachable during the build (${lastError.message}). The build stopped so the live menu page isn't published empty. Check the API is running, then redeploy.`,
     );
   console.warn(`Menu API unavailable during build (${lastError.message}). The menu page will load the menu in the browser instead.`);
+  return null;
 }
 
 export default {
   appDirectory: "app",
   ssr: false,
   async prerender() {
-    await checkMenuApi();
-    return ["/", "/menu", "/checkout", "/track", "/styleguide", "/reserve", "/bar", "/our-place", "/events", "/rewards", "/login", "/register", "/forgot-password", "/reset-password", "/account", "/admin/login", "/privacy", "/terms", "/404"];
+    const menu = await checkMenuApi();
+    // one page per menu category and per dish / non-alcoholic drink (for Google)
+    const { allMenuPaths } = await import("./app/lib/menuSeo.js");
+    const menuPages = menu ? allMenuPaths(menu) : [];
+    if (menu) console.log(`Pre-building ${menuPages.length} menu pages (categories + dishes).`);
+    return [...menuPages, "/christmas", "/", "/menu", "/checkout", "/track", "/styleguide", "/reserve", "/bar", "/our-place", "/events", "/rewards", "/login", "/register", "/forgot-password", "/reset-password", "/account", "/admin/login", "/privacy", "/terms", "/404"];
   },
   future: {
     v8_middleware: true,

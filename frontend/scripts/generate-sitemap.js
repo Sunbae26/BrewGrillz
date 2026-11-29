@@ -1,5 +1,5 @@
 // Writes build/client/sitemap.xml and robots.txt after the build.
-import { writeFile } from "node:fs/promises";
+import { writeFile, readdir } from "node:fs/promises";
 import { loadEnv } from "vite";
 
 const env = loadEnv("production", process.cwd(), "");
@@ -15,10 +15,25 @@ const routes = [
   { path: "/reserve", priority: "0.7", changefreq: "monthly" },
   { path: "/our-place", priority: "0.6", changefreq: "monthly" },
   { path: "/events", priority: "0.6", changefreq: "monthly" },
+  { path: "/christmas", priority: "0.6", changefreq: "weekly" },
   { path: "/rewards", priority: "0.5", changefreq: "monthly" },
   { path: "/privacy", priority: "0.2", changefreq: "yearly" },
   { path: "/terms", priority: "0.2", changefreq: "yearly" },
 ];
+
+// Every pre-built menu page: /menu/<category> and /menu/<category>/<dish>
+async function menuPages() {
+  const out = [];
+  const root = new URL("menu/", build);
+  for (const cat of await readdir(root, { withFileTypes: true }).catch(() => [])) {
+    if (!cat.isDirectory()) continue;
+    out.push({ path: `/menu/${cat.name}`, priority: "0.8", changefreq: "weekly" });
+    for (const dish of await readdir(new URL(`${cat.name}/`, root), { withFileTypes: true }))
+      if (dish.isDirectory()) out.push({ path: `/menu/${cat.name}/${dish.name}`, priority: "0.7", changefreq: "monthly" });
+  }
+  return out;
+}
+routes.push(...(await menuPages()));
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

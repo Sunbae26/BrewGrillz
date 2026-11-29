@@ -8,6 +8,8 @@ import { loadOrNull, useMenu } from '../lib/queries.js'
 import QtyStepper from '../components/ui/QtyStepper'
 import DeliveryLinks from '../components/ui/DeliveryLinks'
 import { seo } from "../lib/seo.js";
+import MoCoLink from '../motion/MoCoLink'
+import { catPath, itemPath } from '../lib/menuSeo.js'
 
 /*
   THE MENU — every dish and drink, from the database through the API.
@@ -72,7 +74,7 @@ function DishCard({ item, onOpen, tableMode }) {
 }
 
 /* ---------- details modal ---------- */
-function DishModal({ item, notes: menuNotes, onClose, tableMode, onAdded }) {
+function DishModal({ item, catId, notes: menuNotes, onClose, tableMode, onAdded }) {
   const ref = useRef(null)
   const lenis = useLenis()
   const [variant, setVariant] = useState(0)
@@ -123,6 +125,7 @@ function DishModal({ item, notes: menuNotes, onClose, tableMode, onAdded }) {
           <div className="modal__tags">{item.tags?.map((t) => <Sticker key={t} tone={TAG_TONE[t]} rotate={-3}>{TAG_LABEL[t]}</Sticker>)}</div>
           <h2 id="dish-title" className="display modal__title">{item.name}</h2>
           <p className="modal__desc">{item.desc}</p>
+          {catId && !tableMode && <MoCoLink to={itemPath(catId, item.id)} className="modal__page">Full dish page <Arrow /></MoCoLink>}
 
           {item.variants?.length > 0 && (
             <div className="modal__group">
@@ -414,6 +417,7 @@ function MenuBody({ menu }) {
                 <header className="mcat__head">
                   <h2 className="display mcat__title">{c.name}</h2>
                   {c.note && <p className="mcat__note">{c.note}</p>}
+                  {!tableMode && <MoCoLink to={catPath(c.id)} className="mcat__page">All {c.name.toLowerCase()} <Arrow /></MoCoLink>}
                 </header>
                 <div className="dishes">
                   {c.items.map((it) => <DishCard key={it.id} item={it} onOpen={setOpen} tableMode={tableMode} />)}
@@ -425,6 +429,7 @@ function MenuBody({ menu }) {
                 <header className="mcat__head">
                   <h2 className="display mcat__title">{c.name}</h2>
                   {!c.orderable && <span className="mcat__dinein">Dine-in only · not available for online orders</span>}
+                  {!tableMode && <MoCoLink to={catPath(c.id)} className="mcat__page">{c.name} page <Arrow /></MoCoLink>}
                 </header>
                 <Board cat={c} onAdd={addDrink} tableMode={tableMode} />
               </section>
@@ -459,7 +464,7 @@ function MenuBody({ menu }) {
         <p>{menu.notes?.prices} {menu.notes?.dietary}</p>
       </div>
 
-      {open && <DishModal item={open} notes={menu.notes} onClose={closeModal} tableMode={tableMode} onAdded={onAdded} />}
+      {open && <DishModal item={open} catId={menu.categories.find((c) => c.items?.some((i) => i.id === open.id))?.id} notes={menu.notes} onClose={closeModal} tableMode={tableMode} onAdded={onAdded} />}
       {toast && (
         <div className="toast" role="status">
           <span>Added <b>{toast}</b></span>

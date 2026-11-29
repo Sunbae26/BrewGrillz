@@ -12,6 +12,7 @@ import "./styles/components.css";
 import "./styles/home.css";
 import "./styles/pages.css";
 import "./styles/menu.css";
+import "./styles/seo.css";
 import "./styles/order.css";
 import "./styles/sprint4.css";
 import "./styles/auth.css";

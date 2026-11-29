@@ -3,6 +3,9 @@ import { index, route } from "@react-router/dev/routes";
 export default [
   index("routes/home.jsx"),
   route("menu", "routes/menu.jsx"),
+  route("menu/:cat", "routes/menu-category.jsx"),
+  route("menu/:cat/:item", "routes/menu-item.jsx"),
+  route("christmas", "routes/christmas.jsx"),
   route("checkout", "routes/checkout.jsx"),
   route("order/:code", "routes/order.jsx"),
   route("track", "routes/track.jsx"),
