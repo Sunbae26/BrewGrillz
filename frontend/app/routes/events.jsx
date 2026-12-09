@@ -9,6 +9,7 @@ import MoCoLink from "../motion/MoCoLink";
 import { img, place } from "../config/home";
 import { site } from "../config/site";
 import { seo } from "../lib/seo.js";
+import { track } from "../lib/analytics.js";
 
 /* EVENTS & PARTIES — what we host, how it works, and an enquiry form (nothing is charged until confirmed). */
 
@@ -99,6 +100,7 @@ export default function Events() {
         agree: true,
       });
       setSent(result.code);
+      track("generate_lead", { lead_type: "event_enquiry", occasion: form.occasion, guests });
       document.getElementById("enquire")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (failure) {
       setError({

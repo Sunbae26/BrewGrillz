@@ -4,6 +4,7 @@ import MoCoLink from '../../motion/MoCoLink'
 import { nav, site } from '../../config/site'
 import { Button, Arrow } from '../ui/ui'
 import { apiPost } from '../../lib/api.js'
+import { resetConsent } from "../../lib/analytics.js";
 
 function Newsletter() {
   const [email, setEmail] = useState('')
@@ -87,7 +88,7 @@ export default function Footer() {
       <div className="container footer__bottom">
         <span>© {new Date().getFullYear()} BrewGrillz Singapore. {site.priceNote}</span>
         <span>
-          <MoCoLink to="/privacy">Privacy</MoCoLink> · <MoCoLink to="/terms">Terms</MoCoLink> · <MoCoLink to="/admin/login">Staff login</MoCoLink>
+          <MoCoLink to="/privacy">Privacy</MoCoLink> · <MoCoLink to="/terms">Terms</MoCoLink> · <button type="button" className="foot__cookie" onClick={resetConsent}>Cookie settings</button> · <MoCoLink to="/admin/login">Staff login</MoCoLink>
         </span>
       </div>
     </footer>

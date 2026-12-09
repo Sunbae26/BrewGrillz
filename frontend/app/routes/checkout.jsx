@@ -12,6 +12,7 @@ import TrashIcon from "../components/ui/TrashIcon";
 import MoCoLink from "../motion/MoCoLink";
 import DeliveryLinks from "../components/ui/DeliveryLinks";
 import { DayRibbon, LoadingNote, TimeGrid } from "../components/ui/Pickers";
+import { track } from "../lib/analytics.js";
 
 /* CHECKOUT — pickup only. Details → pickup time → pay online (Stripe, or instantly in test mode). */
 const SAVED = "bgz-customer-v1";
@@ -132,6 +133,7 @@ export default function Checkout() {
       ...(l.notes ? { notes: l.notes } : {}),
     }));
     const fingerprint = JSON.stringify({ items, slot, pointsToRedeem });
+    track("begin_checkout", { currency: "SGD", value: totalDue, items: lines.map((l) => ({ item_id: l.slug, item_name: l.name, price: l.unitPrice, quantity: l.qty })) });
     setBusy(true);
     setError(null);
     try {

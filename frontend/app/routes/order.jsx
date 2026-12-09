@@ -9,6 +9,7 @@ import { cents, formatPickup, time } from "../lib/format.js";
 import { Button, Flame } from "../components/ui/ui";
 import { site } from "../config/site";
 import MoCoLink from "../motion/MoCoLink";
+import { track } from "../lib/analytics.js";
 
 /* ORDER STATUS — the private link from the email/WhatsApp (/order/BG-…?t=…). Updates by itself. */
 
@@ -50,6 +51,24 @@ export default function OrderStatus() {
   useEffect(() => {
     if (justPaid && ready && order && order.status !== "PENDING_PAYMENT") clear(); // paid: empty the cart
   }, [justPaid, ready, order, clear]);
+
+  // Count the sale once per order (the page can be reopened many times)
+  useEffect(() => {
+    if (!order?.paid) return;
+    const key = `bgz-ga-paid-${order.code}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch {
+      return;
+    }
+    track("purchase", {
+      transaction_id: order.code,
+      currency: "SGD",
+      value: order.totalCents / 100,
+      items: order.items.map((i) => ({ item_name: i.name, quantity: i.quantity, price: i.lineTotalCents / 100 / i.quantity })),
+    });
+  }, [order?.paid, order?.code]);
 
   useEffect(() => {
     if (order) saveLocalOrder({ code, token, at: order.createdAt });

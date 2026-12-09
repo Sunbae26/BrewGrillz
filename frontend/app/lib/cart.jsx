@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useMenu } from "./queries.js";
+import { track } from "./analytics.js";
 
 /*
   Cart, saved in this browser. Prices here are for display only:
@@ -71,6 +72,7 @@ export function CartProvider({ children }) {
   }, [menu]);
 
   const add = useCallback((line) => {
+    track("add_to_cart", { currency: "SGD", value: Math.round(line.unitPrice * line.qty * 100) / 100, items: [{ item_id: line.slug, item_name: line.name, item_variant: line.variant || undefined, price: line.unitPrice, quantity: line.qty }] });
     setLines((cur) => {
       const k = lineKey(line);
       const found = cur.find((l) => lineKey(l) === k);

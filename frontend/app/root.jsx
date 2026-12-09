@@ -26,6 +26,8 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import Cursor from "./components/layout/Cursor";
 import CartDrawer from "./components/cart/CartDrawer";
+import CookieBanner from "./components/layout/CookieBanner";
+import { initAnalytics, pageView, trackOutboundClicks } from "./lib/analytics.js";
 import { Flame } from "./components/ui/ui";
 import { API_ORIGIN, apiGet } from "./lib/api.js";
 // The two fonts every page shows first (headings and body text), fetched straight away instead of
@@ -68,7 +70,16 @@ export default function App() {
   useEffect(() => {
     apiGet("/ping").catch(() => {});
   }, []);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // Visitor tracking (only after the visitor accepts cookies; never on staff pages)
+  useEffect(() => {
+    initAnalytics();
+    return trackOutboundClicks();
+  }, []);
+  useEffect(() => {
+    const t = setTimeout(pageView, 300); // wait for the page title to update
+    return () => clearTimeout(t);
+  }, [pathname, search]);
   // The staff dashboard is a work tool: no site navbar, footer, cart or custom cursor.
   const path = pathname.replace(/\/+$/, "") || "/";
   const dashboard = path === "/admin" || (path.startsWith("/admin/") && path !== "/admin/login");
@@ -91,6 +102,7 @@ export default function App() {
               <Footer />
             </main>
             <CartDrawer />
+            <CookieBanner />
             <Cursor />
             <div className="grain" aria-hidden="true" />
           </MoCoProvider>

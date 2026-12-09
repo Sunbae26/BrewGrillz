@@ -52,7 +52,7 @@ export const privacy = {
     {
       heading: "Cookies and storage",
       body: [
-        "We use your browser’s storage to remember your cart, your recent orders and bookings, and the details you typed last time, so you don’t have to type them again. This stays on your device. We don’t use advertising cookies.",
+        "We use your browser’s storage to remember your cart, your recent orders and bookings, and the details you typed last time, so you don’t have to type them again. This stays on your device. If you click “Accept” on our cookie notice, we also use Google Analytics and Microsoft Clarity to understand how people use the site, such as which pages are visited, how people find us and where they get stuck. Clarity may record clicks and scrolling on the page, but it hides what you type. This data is anonymous and is not used for advertising. If you click “No thanks”, these tools don’t set any cookies. You can change your choice any time with “Cookie settings” at the bottom of every page. We don’t use advertising cookies.",
       ],
     },
   ],

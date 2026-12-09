@@ -11,6 +11,7 @@ import MoCoLink from "../motion/MoCoLink";
 import { place } from "../config/home";
 import { site } from "../config/site";
 import { seo } from "../lib/seo.js";
+import { track } from "../lib/analytics.js";
 
 /* BOOK A TABLE — pick a day, party size and time; we hold a table straight away and staff confirm it. */
 
@@ -117,6 +118,7 @@ export default function Reserve() {
     try {
       const made = await apiPost("/reservations", { idempotencyKey: attemptKey(JSON.stringify(body)), ...body });
       saveLocalBooking(made);
+      track("table_booking", { party_size: body.partySize });
       sessionStorage.removeItem(ATTEMPT);
       try {
         localStorage.setItem("bgz-customer-v1", JSON.stringify({ name: body.name, email: body.email, phone: body.phone }));

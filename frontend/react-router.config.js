@@ -26,6 +26,22 @@ process.env.BUILD_API_URL = API_URL;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Wakes a sleeping free-tier API before pre-rendering, and stops the build if it never answers.
+async function seedMenu() {
+  try {
+    const { categories } = await import("../backend/prisma/data/menu.js");
+    return {
+      categories: categories.map((c) => ({
+        id: c.slug,
+        ...(c.items ? { items: c.items.map((i) => ({ id: i.slug, name: i.name })) } : {}),
+        ...(c.sections ? { sections: c.sections.map((s) => ({ title: s.title, cols: s.cols, rows: s.drinks.map((d) => ({ id: d.slug, name: d.name, prices: d.prices })) })) } : {}),
+      })),
+    };
+  } catch (error) {
+    console.warn(`Menu seed file unavailable (${error.message}).`);
+    return null;
+  }
+}
+
 async function checkMenuApi() {
   const attempts = STRICT ? 4 : 1;
   let lastError;
@@ -56,8 +72,11 @@ export default {
     const menu = await checkMenuApi();
     // one page per menu category and per dish / non-alcoholic drink (for Google)
     const { allMenuPaths } = await import("./app/lib/menuSeo.js");
-    const menuPages = menu ? allMenuPaths(menu) : [];
-    if (menu) console.log(`Pre-building ${menuPages.length} menu pages (categories + dishes).`);
+    // If the API is down during a build, take the page list from the menu seed file instead,
+    // so the build never fails; those pages then load the menu in the browser.
+    const source = menu ?? (await seedMenu());
+    const menuPages = source ? allMenuPaths(source) : [];
+    console.log(`Pre-building ${menuPages.length} menu pages (categories + dishes)${menu ? "" : " from the seed file"}.`);
     return [...menuPages, "/christmas", "/", "/menu", "/checkout", "/track", "/styleguide", "/reserve", "/bar", "/our-place", "/events", "/rewards", "/login", "/register", "/forgot-password", "/reset-password", "/account", "/admin/login", "/privacy", "/terms", "/404"];
   },
   future: {
