@@ -199,3 +199,12 @@
 .track__live i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18); }
 @media (prefers-reduced-motion: no-preference) { .track__live i { animation: livePulse 2s ease-in-out infinite; } }
 @keyframes livePulse { 50% { opacity: 0.35; } }
+
+/* Two ways to enquire: WhatsApp or the form */
+.evways { display: grid; gap: 1rem; margin-top: 1.75rem; }
+.evways__opt { padding: 1.25rem 1.35rem; border: 1px solid rgba(255,255,255,.12); border-radius: 18px; background: rgba(255,255,255,.03); }
+.evways__k { display: block; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--amber, #FFB238); margin-bottom: .5rem; }
+.evways__opt p { margin: 0 0 1rem; line-height: 1.6; }
+.evways__opt p:last-child { margin-bottom: 0; }
+.evform__intro .evways__wa { color: #fff; text-decoration: none; background: #25D366; box-shadow: 0 10px 30px -12px rgba(37,211,102,.8); }
+.evform__intro .evways__wa:hover { color: var(--ink); }

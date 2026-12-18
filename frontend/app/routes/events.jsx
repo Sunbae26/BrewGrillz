@@ -11,6 +11,8 @@ import { site } from "../config/site";
 import { seo } from "../lib/seo.js";
 import { track } from "../lib/analytics.js";
 
+const waEnquiry = `${site.whatsappHref}?text=${encodeURIComponent("Hi BrewGrillz, I’d like to enquire about an event.")}`;
+
 /* EVENTS & PARTIES — what we host, how it works, and an enquiry form (nothing is charged until confirmed). */
 
 export const meta = () =>
@@ -175,6 +177,17 @@ export default function Events() {
                 <SectionHead eyebrow="Enquire" title="Let’s plan it" script="no payment needed">
                   <p className="lead">Tell us what you have in mind. We need at least {rules?.leadHours ?? 24} hours’ notice; for tonight, call <a href={site.phoneHref}>{site.phone}</a>.</p>
                 </SectionHead>
+                <div className="evways">
+                  <div className="evways__opt">
+                    <span className="evways__k">Option 1 · Fastest</span>
+                    <p>Message us on WhatsApp and chat with our team directly.</p>
+                    <Button to={waEnquiry} variant="primary" className="evways__wa" onClick={() => track("generate_lead", { lead_type: "whatsapp_enquiry" })}>Enquire on WhatsApp</Button>
+                  </div>
+                  <div className="evways__opt">
+                    <span className="evways__k">Option 2 · Send the form</span>
+                    <p>Fill in the form and we’ll get back to you within one working day.</p>
+                  </div>
+                </div>
               </div>
               <div className="cbox evform__box">
                 <div className="book__label">Occasion</div>
