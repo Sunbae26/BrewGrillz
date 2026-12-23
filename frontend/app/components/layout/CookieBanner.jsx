@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import MoCoLink from "../../motion/MoCoLink";
 import { trackingEnabled, getConsent, acceptTracking, declineTracking } from "../../lib/analytics.js";
 
-/* Small cookie notice. Visitor tracking (Google Analytics + Clarity) only starts after "Accept". */
+/* Small cookie notice. Visitor tracking (Google Analytics, Clarity, Meta Pixel) only starts after "Accept". */
 export default function CookieBanner() {
   const [open, setOpen] = useState(false);
 
@@ -18,7 +18,7 @@ export default function CookieBanner() {
   return (
     <div className="cookie" role="dialog" aria-live="polite" aria-label="Cookies">
       <p>
-        We use cookies to see how people use our site, so we can make it better. No ads, no selling your data.{" "}
+        We use cookies to see how people use our site and how our Facebook and Instagram ads perform. We never sell your data.{" "}
         <MoCoLink to="/privacy">Privacy policy</MoCoLink>
       </p>
       <div className="cookie__actions">

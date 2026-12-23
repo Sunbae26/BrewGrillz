@@ -34,7 +34,7 @@ export const privacy = {
     {
       heading: "Who we share it with",
       body: [
-        "Only the companies that help us run the service, and only what they need: Stripe (payments), Resend (emails), Meta (WhatsApp messages, if you opt in), Vercel and Render (website hosting) and Neon (our database). We don’t sell your data, and we don’t share it for anyone else’s marketing.",
+        "Only the companies that help us run the service, and only what they need: Stripe (payments), Resend (emails), Meta (WhatsApp messages if you opt in, and ad measurement if you accept cookies), Vercel and Render (website hosting) and Neon (our database). We don’t sell your data, and we don’t share it for anyone else’s marketing.",
       ],
     },
     {
@@ -52,7 +52,7 @@ export const privacy = {
     {
       heading: "Cookies and storage",
       body: [
-        "We use your browser’s storage to remember your cart, your recent orders and bookings, and the details you typed last time, so you don’t have to type them again. This stays on your device. If you click “Accept” on our cookie notice, we also use Google Analytics and Microsoft Clarity to understand how people use the site, such as which pages are visited, how people find us and where they get stuck. Clarity may record clicks and scrolling on the page, but it hides what you type. This data is anonymous and is not used for advertising. If you click “No thanks”, these tools don’t set any cookies. You can change your choice any time with “Cookie settings” at the bottom of every page. We don’t use advertising cookies.",
+        "We use your browser’s storage to remember your cart, your recent orders and bookings, and the details you typed last time, so you don’t have to type them again. This stays on your device. If you click “Accept” on our cookie notice, we also use Google Analytics and Microsoft Clarity to understand how people use the site, such as which pages are visited, how people find us and where they get stuck. Clarity may record clicks and scrolling on the page, but it hides what you type. We also use the Meta Pixel to see which of our Facebook and Instagram ads lead to visits, bookings and orders, and to show our ads to people who visited the site. If you click “No thanks”, none of these tools set any cookies. You can change your choice any time with “Cookie settings” at the bottom of every page.",
       ],
     },
   ],
