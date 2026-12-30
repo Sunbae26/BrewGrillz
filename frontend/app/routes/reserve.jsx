@@ -13,7 +13,7 @@ import { site } from "../config/site";
 import { seo } from "../lib/seo.js";
 import { track } from "../lib/analytics.js";
 
-/* BOOK A TABLE — pick a day, party size and time; we hold a table straight away and staff confirm it. */
+/* BOOK A TABLE — pick a day, party size and time; it is confirmed straight away. Big groups wait for staff to confirm. */
 
 export const meta = () =>
   seo({
@@ -45,10 +45,12 @@ export default function Reserve() {
   const { data: rules } = useQuery({ queryKey: ["booking-rules"], queryFn: () => apiGet("/reservations/rules"), staleTime: Infinity });
   const { data: days = [], isPending: loadingDays } = useQuery({ queryKey: ["booking-days"], queryFn: () => apiGet("/reservations/days"), staleTime: 300_000 });
   const maxParty = rules?.maxParty ?? 45;
+  const autoParty = rules ? (rules.autoConfirmParty ?? 0) : 15; // up to this many guests: confirmed straight away
 
   const [date, setDate] = useState("");
   const [party, setParty] = useState(2);
   const [time, setTime] = useState("");
+  const instant = party <= autoParty;
   const [form, setForm] = useState({ name: "", phone: "", email: "", notes: "" });
   const [occasion, setOccasion] = useState("");
   const [whatsapp, setWhatsapp] = useState(true);
@@ -149,7 +151,7 @@ export default function Reserve() {
         <ul className="phero__pills">
           <li>Open daily 11:30am – 10:30pm</li>
           <li>Up to {maxParty} guests online</li>
-          <li>Confirmed in about 15 min</li>
+          <li>{autoParty > 0 ? "Confirmed straight away" : "Confirmed in about 15 min"}</li>
         </ul>
       </PageHero>
 
@@ -175,6 +177,7 @@ export default function Reserve() {
                   </div>
                 </div>
                 <p className="book__big">More than {maxParty}? <MoCoLink to="/events">Plan a party with us →</MoCoLink></p>
+                {autoParty > 0 && !instant && <p className="book__big" role="status">For groups of more than {autoParty}, our team checks the space first and emails you to confirm.</p>}
               </div>
 
               <div className={`book__label ${err("time") ? "book__label--err" : ""}`}>Time {err("time") && <em>· choose one</em>}</div>
@@ -232,9 +235,9 @@ export default function Reserve() {
             </label>
             {error && <p className="csum__error" role="alert">{error.message}</p>}
             <Button variant="primary" size="lg" type="submit" disabled={busy} className="csum__pay" icon={<Arrow />}>
-              {busy ? "Saving your table…" : "Request my table"}
+              {busy ? "Saving your table…" : instant ? "Book my table" : "Request my table"}
             </Button>
-            <p className="csum__secure">Free to book · we’ll email you when it’s confirmed</p>
+            <p className="csum__secure">Free to book · {instant ? "confirmed straight away by email" : "we’ll email you when it’s confirmed"}</p>
 
             {mine.length > 0 && (
               <div className="book__mine">

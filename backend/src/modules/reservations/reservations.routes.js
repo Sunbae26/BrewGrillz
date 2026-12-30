@@ -41,6 +41,7 @@ reservationsRouter.get("/rules", (req, res) => {
   res.json({
     data: {
       maxParty: env.MAX_PARTY_SIZE,
+      autoConfirmParty: env.AUTO_CONFIRM_PARTY,
       holdMinutes: env.BOOKING_MINUTES,
       first: env.BOOKING_FIRST,
       last: env.BOOKING_LAST,

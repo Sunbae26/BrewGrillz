@@ -4,7 +4,7 @@ import { apiGet } from "../../lib/api.js";
 import { ADMIN_KEYS, useAdminAction } from "../../lib/admin.js";
 import { ABtn, Empty, ErrorNote, Loading, PageHead, Pill, TwoTap, sgTime, todaySG } from "../../components/admin/Admin";
 
-/* TABLE BOOKINGS — one day at a time. Confirm or decline requests, then mark arrivals. */
+/* TABLE BOOKINGS — one day at a time. Bookings arrive confirmed; only big groups need Confirm or Decline. Then mark arrivals. */
 
 const LABEL = { REQUESTED: "Request", CONFIRMED: "Confirmed", DECLINED: "Declined", CANCELLED: "Cancelled", COMPLETED: "Arrived", NO_SHOW: "No-show" };
 

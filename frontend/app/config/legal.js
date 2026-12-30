@@ -87,7 +87,8 @@ export const terms = {
       heading: "Table bookings",
       list: [
         "Online bookings are for up to 45 guests. Larger groups, please send an event enquiry.",
-        "Your booking is a request until we confirm it by email.",
+        "Bookings for up to 15 guests are confirmed straight away by email. Bigger groups are a request until we confirm by email.",
+        "If we can’t take a booking after all, we’ll contact you as soon as we can.",
         "We hold your table for 15 minutes after your booking time. Running late? Call us.",
         "Tables are usually reserved for 2 hours.",
         "Can’t make it? Cancel from your booking page or call us, so someone else can have the table.",

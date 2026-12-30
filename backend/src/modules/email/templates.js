@@ -186,14 +186,20 @@ ${button(link, "See your booking")}`,
 }
 
 export function bookingNotification(r) {
+  const confirmed = r.status === "CONFIRMED";
+  const title = confirmed ? "New table booking" : "New table request";
   return {
-    subject: `New table request ${r.code}: ${r.partySize} guests, ${formatPickup(r.startsAt)}`,
+    subject: `${confirmed ? title : `Please confirm: ${title.toLowerCase()}`} ${r.code}: ${r.partySize} guests, ${formatPickup(r.startsAt)}`,
     html: layout(
-      `New table request ${r.code}`,
+      `${title} ${r.code}`,
       `${bookingCard(r)}
 <p style="font-size:15px;margin:0 0 16px">${escape(r.name)}<br>${escape(r.phone)}<br>${escape(r.email)}</p>
 ${r.notes ? `<p style="font-size:15px;background:#f4efe8;padding:12px;border-radius:8px;margin:0"><strong>Notes:</strong> ${escape(r.notes)}</p>` : ""}
-<p style="font-size:14px;color:#8a7f78;margin:16px 0 0">The table is held for this request. Confirm or decline it so the guest knows.</p>`,
+<p style="font-size:14px;color:#8a7f78;margin:16px 0 0">${
+        confirmed
+          ? "This booking is already confirmed and the guest has been told. Nothing to approve. Can't take it? Cancel it from the dashboard."
+          : "This is a big group, so it needs your approval. The table is held. Confirm or decline it in the dashboard so the guest knows."
+      }</p>`,
     ),
   };
 }

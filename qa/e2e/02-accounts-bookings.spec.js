@@ -68,7 +68,7 @@ test.describe("Accounts, Rewards and bookings", () => {
     await page.locator('input[autocomplete="tel"]').fill(randomPhone());
     await page.locator('input[type="email"]').first().fill(`book.${Date.now()}@example.com`);
     await page.locator(".book__side .csum__agree input").check();
-    await page.locator(".book__side button", { hasText: "Request my table" }).click();
+    await page.locator(".book__side button", { hasText: "Book my table" }).click();
     await page.waitForURL(/\/reserve\/BT-/);
     await expect(page.locator(".seal")).toBeVisible();
     await expect(page.locator('a[download$=".ics"]')).toBeVisible();

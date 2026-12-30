@@ -139,14 +139,15 @@ The dashboard is at `/admin`. New orders play a chime and the tabs show live cou
 
 Customers book at `/reserve` ("Book a Table"): a day from the date ribbon (next 60 days), party size (1 to 10; bigger groups go to Events) and an arrival time every 30 minutes from 11:30 AM to 9:30 PM. Guests book with name, mobile and email. Bookings made while signed in also show in the account.
 
-- **No overbooking:** every request holds a table straight away for 2 hours (`BOOKING_MINUTES`). A time shows **Full** once all `TOTAL_TABLES` (default 20) are held. Two people can't take the last table at once.
+- **Confirmed straight away:** bookings for up to `AUTO_CONFIRM_PARTY` guests (default 15) are confirmed at once. Bigger groups arrive as a request that staff confirm or decline at `/admin/bookings`. Set it to 0 to confirm every booking by hand.
+- **No overbooking:** every booking holds a table straight away for 2 hours (`BOOKING_MINUTES`). A time shows **Full** once all `TOTAL_TABLES` (default 20) are held. Two people can't take the last table at once.
 - **Limits per guest** (by mobile or email): one booking per day and `RESERVATION_MAX_ACTIVE` (default 3) upcoming bookings.
 - **Status page** `/reserve/BT-…?t=…` (private link, also in the email): a place card with a stamp that changes from Requested to Confirmed by itself, Add to calendar, Directions, and Cancel booking.
-- **Emails** when the request arrives (customer and restaurant), when it's confirmed, declined or cancelled. WhatsApp too if the guest opted in.
+- **Emails** when a booking is made (confirmation to the customer, a notice to the restaurant), and when a big-group request is received, confirmed or declined, or any booking is cancelled. WhatsApp too if the guest opted in.
 - Requests nobody answered by their arrival time are closed automatically (as Not available), so they stop holding a table.
 - Closed days (settings) show as Closed in the date ribbon.
 
-All settings are in `backend/.env` (`TOTAL_TABLES`, `BOOKING_*`, `RESERVATION_*`, `MAX_PARTY_SIZE`).
+All settings are in `backend/.env` (`TOTAL_TABLES`, `BOOKING_*`, `RESERVATION_*`, `MAX_PARTY_SIZE`, `AUTO_CONFIRM_PARTY`).
 
 ## Events and parties
 

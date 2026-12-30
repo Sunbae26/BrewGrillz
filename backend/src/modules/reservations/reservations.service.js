@@ -94,6 +94,9 @@ async function isBookable(startsAt, now = new Date()) {
   return day?.times.find((t) => t.iso === startsAt.toISOString()) ?? null;
 }
 
+// Normal bookings are confirmed straight away; only groups bigger than AUTO_CONFIRM_PARTY wait for the team.
+const autoConfirms = (partySize) => partySize <= env.AUTO_CONFIRM_PARTY;
+
 const notify = (reservation, kind, extra) => {
   const link = bookingLink(reservation.code);
   const messages = {
@@ -101,11 +104,16 @@ const notify = (reservation, kind, extra) => {
       { to: reservation.email, ...bookingReceivedEmail(reservation, link) },
       { to: env.RESTAURANT_EMAIL, ...bookingNotification(reservation) },
     ],
+    // booked and confirmed in one go: the guest gets the confirmation, the restaurant hears about the new booking
+    autoConfirmed: [
+      { to: reservation.email, ...bookingConfirmedEmail(reservation, link) },
+      { to: env.RESTAURANT_EMAIL, ...bookingNotification(reservation) },
+    ],
     confirmed: [{ to: reservation.email, ...bookingConfirmedEmail(reservation, link) }],
     declined: [{ to: reservation.email, ...bookingDeclinedEmail(reservation, extra) }],
     cancelled: [{ to: reservation.email, ...bookingCancelledEmail(reservation, extra) }],
   }[kind];
-  whatsappBooking[kind]?.(reservation, link);
+  whatsappBooking[kind === "autoConfirmed" ? "confirmed" : kind]?.(reservation, link);
   Promise.allSettled(messages.map((m) => sendEmail(m))).then((results) =>
     results
       .filter((r) => r.status === "rejected")
@@ -147,6 +155,7 @@ export async function createReservation(input, user = null) {
       code: "SAME_DAY",
     });
 
+  const confirmNow = autoConfirms(input.partySize);
   let created;
   for (let attempt = 0; attempt < 3 && !created; attempt += 1) {
     try {
@@ -159,6 +168,8 @@ export async function createReservation(input, user = null) {
           data: {
             code: newCode(),
             idempotencyKey: input.idempotencyKey,
+            status: confirmNow ? "CONFIRMED" : "REQUESTED",
+            confirmedAt: confirmNow ? new Date() : null,
             name: input.name,
             email: input.email,
             phone: input.phone,
@@ -180,7 +191,7 @@ export async function createReservation(input, user = null) {
     }
   }
   if (!created) throw new HttpError(503, "Could not save your booking. Please try again.");
-  notify(created, "received");
+  notify(created, confirmNow ? "autoConfirmed" : "received");
   return respond(created);
 }
 

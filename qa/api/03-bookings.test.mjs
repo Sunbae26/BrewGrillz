@@ -28,10 +28,22 @@ async function freeTime(day) {
   return body.data.times.filter((t) => t.available);
 }
 
-test("books a table, shows it with the secret link, and staff confirm it", async () => {
+test("up to 15 guests is confirmed straight away; staff can still cancel it", async () => {
   const day = sgDate(20 + Math.floor(Math.random() * 30));
   const [slot] = await freeTime(day);
-  const made = await call("POST", "/reservations", guest({ startsAt: slot.iso }));
+  const made = await call("POST", "/reservations", guest({ startsAt: slot.iso, partySize: 15 }));
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  const { code, token } = made.body.data;
+  const view = await call("GET", `/reservations/${code}?t=${token}`);
+  assert.equal(view.body.data.status, "CONFIRMED");
+  assert.ok(view.body.data.confirmedAt);
+  assert.equal((await staff("POST", `/reservations/${code}/cancel`, { reason: "Cancelled by the restaurant" })).body.data.status, "CANCELLED");
+});
+
+test("a group of 16 waits for staff, shows with the secret link, and staff confirm it", async () => {
+  const day = sgDate(20 + Math.floor(Math.random() * 30));
+  const [slot] = await freeTime(day);
+  const made = await call("POST", "/reservations", guest({ startsAt: slot.iso, partySize: 16 }));
   assert.equal(made.status, 201, JSON.stringify(made.body));
   const { code, token } = made.body.data;
   assert.match(code, /^BT-\d{6}-[A-Z2-9]{4}$/);
@@ -71,8 +83,8 @@ test("never overbooks: a time is full once every table is held", async () => {
   assert.equal(full.body.details.code, "FULLY_BOOKED");
   const after = (await call("GET", `/reservations/availability?date=${day}`)).body.data.times.find((t) => t.iso === last.iso);
   assert.equal(after.available, false);
-  // a decline frees the table again
-  await staff("POST", `/reservations/${made[0].body.data.code}/decline`, { reason: "Kitchen closed" });
+  // a cancelled booking frees the table again
+  await staff("POST", `/reservations/${made[0].body.data.code}/cancel`, { reason: "Kitchen closed" });
   assert.equal((await call("POST", "/reservations", guest({ startsAt: last.iso }))).status, 201);
 });
 

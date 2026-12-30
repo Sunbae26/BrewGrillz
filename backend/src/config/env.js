@@ -73,6 +73,7 @@ const schema = z.object({
   RESERVATION_DAYS_AHEAD: z.coerce.number().int().min(1).max(180).default(60),
   RESERVATION_MAX_ACTIVE: z.coerce.number().int().min(1).max(20).default(3),
   MAX_PARTY_SIZE: z.coerce.number().int().min(2).max(100).default(45),
+  AUTO_CONFIRM_PARTY: z.coerce.number().int().min(0).max(100).default(15), // up to this many guests: confirmed straight away
 
   PAYMENT_PROVIDER: z.enum(["test", "stripe"]).default("test"),
   STRIPE_SECRET_KEY: optional,
